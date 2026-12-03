@@ -40,10 +40,12 @@ router.get("/", validate({ query: listQuery }), async (req, res) => {
     if (minPrice != null) filter.price.$gte = minPrice;
     if (maxPrice != null) filter.price.$lte = maxPrice;
   }
-  if (inStock) filter.inStock = inStock === "true";
+  if (inStock === "true") { filter.inStock = true; filter.stock = { $gt: 0 }; }
+  if (inStock === "false") filter.$or = [{ inStock: false }, { stock: { $lte: 0 } }];
   if (q) {
     const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-    filter.$or = [{ name: rx }, { description: rx }];
+    const search = [{ name: rx }, { description: rx }];
+    if (filter.$or) { filter.$and = [{ $or: filter.$or }, { $or: search }]; delete filter.$or; } else filter.$or = search;
   }
 
   let cursor = Product.find(filter).sort(SORTS[sort]);

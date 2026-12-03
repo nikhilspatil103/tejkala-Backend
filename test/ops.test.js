@@ -194,3 +194,26 @@ test("dashboard counts", async () => {
   assert.equal(s.toConfirm, 0);
   assert.equal(s.returns, 0); // the only return was refunded
 });
+
+test("zero stock is always sold out for shoppers", async () => {
+  // New product with no stock: not buyable.
+  const p = (await api.post("/api/admin/products").set(auth(admin)).send({
+    name: "Empty Test Pendant", category: "pendant", material: "gold-plated", price: 500, image: "https://example.com/p.jpg", stock: 0,
+  }).expect(201)).body;
+  assert.equal(p.inStock, false);
+  // Can't be switched on while empty.
+  await api.patch(`/api/admin/products/${p.id}`).set(auth(admin)).send({ inStock: true }).expect(400);
+  await api.post("/api/orders").set(auth(cust)).send({ items: [{ productId: p.id, qty: 1 }], address }).expect(409);
+  // Adding stock puts it on sale by itself; taking it all away sells it out again.
+  await api.post(`/api/admin/products/${p.id}/stock`).set(auth(admin)).send({ change: 3, reason: "restock" }).expect(200);
+  assert.equal((await api.get(`/api/products/${p.id}`)).body.inStock, true);
+  await api.post(`/api/admin/products/${p.id}/stock`).set(auth(admin)).send({ set: 0, reason: "damaged" }).expect(200);
+  const after = (await api.get(`/api/products/${p.id}`)).body;
+  assert.equal(after.inStock, false);
+  assert.ok((await api.get("/api/products?inStock=true")).body.every((x) => x.id !== p.id));
+  // Old data with stock 0 but the flag left on still reads as sold out.
+  await require("../src/models/Product").updateOne({ id: p.id }, { inStock: true, stock: 0 });
+  assert.equal((await api.get(`/api/products/${p.id}`)).body.inStock, false);
+  await api.post("/api/orders").set(auth(cust)).send({ items: [{ productId: p.id, qty: 1 }], address }).expect(409);
+  await api.delete(`/api/admin/products/${p.id}`).set(auth(admin)).expect(204);
+});

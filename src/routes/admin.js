@@ -63,7 +63,7 @@ router.post("/products", validate({ body: productBody }), async (req, res) => {
     stock,
     id: (last?.id || 0) + 1,
     images: body.images?.length ? body.images : [body.image],
-    inStock: body.inStock ?? stock > 0,
+    inStock: (body.inStock ?? true) && stock > 0, // nothing to sell = sold out
   });
   await StockMovement.create({ productId: product.id, productName: product.name, change: stock, stockAfter: stock, reason: "initial", by: who(req) });
   res.status(201).json(product);
@@ -71,6 +71,10 @@ router.post("/products", validate({ body: productBody }), async (req, res) => {
 
 router.patch("/products/:id", validate({ params: productId, body: productBody.partial() }), async (req, res) => {
   const { stock, ...rest } = req.valid.body;
+  if (rest.inStock === true) {
+    const current = await Product.findOne({ id: req.valid.params.id }).select("stock");
+    if (current && (stock ?? current.stock) <= 0) throw new HttpError(400, "This piece has 0 in stock — add stock in Inventory and it goes back on sale");
+  }
   // Stock changes go through the ledger so they show in the history.
   if (stock != null) await adjustStock(req.valid.params.id, { set: stock, reason: "adjust", by: who(req), note: "edited in product form" });
   const product = Object.keys(rest).length

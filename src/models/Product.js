@@ -26,7 +26,12 @@ const productSchema = new mongoose.Schema(
     timestamps: true,
     toJSON: {
       versionKey: false,
-      transform: (doc, ret) => { delete ret._id; return ret; },
+      transform: (doc, ret) => {
+        delete ret._id;
+        // No pieces left = sold out, whatever the "for sale" switch says.
+        if (ret.stock != null && ret.stock <= 0) ret.inStock = false;
+        return ret;
+      },
     },
   }
 );
