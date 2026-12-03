@@ -44,7 +44,8 @@ test("products: list, filter, sort, search, paginate, detail", async () => {
   const search = await api.get("/api/products?q=kundan").expect(200);
   assert.ok(search.body.length > 0);
 
-  await api.get("/api/products?category=rings").expect(400);
+  assert.equal((await api.get("/api/products?category=rings").expect(200)).body.length, 0); // unknown collection: nothing
+  await api.get("/api/products?category=Bad%20Slug!").expect(400);
   const one = await api.get("/api/products/1").expect(200);
   assert.equal(one.body.id, 1);
   await api.get("/api/products/999").expect(404);

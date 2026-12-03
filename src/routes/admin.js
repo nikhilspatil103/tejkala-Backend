@@ -4,6 +4,7 @@ const Product = require("../models/Product");
 const Order = require("../models/Order");
 const User = require("../models/User");
 const StockMovement = require("../models/StockMovement");
+const Collection = require("../models/Collection");
 const validate = require("../middleware/validate");
 const { requireAuth, requireAdmin } = require("../middleware/auth");
 const { releaseStock, adjustStock } = require("../utils/stock");
@@ -19,7 +20,7 @@ router.use(requireAuth, requireAdmin);
 const url = z.url();
 const productBody = z.object({
   name: z.string().trim().min(2).max(120),
-  category: z.enum(Product.CATEGORIES),
+  category: z.string().trim().toLowerCase().min(1),
   material: z.enum(Product.MATERIALS),
   weight: z.string().trim().max(20).optional(),
   price: z.number().int().min(0),
@@ -53,8 +54,76 @@ router.get("/uploads/signature", (req, res) => {
   res.json(uploadSignature());
 });
 
+// A product must belong to a collection that exists (switched on or off).
+async function assertCollection(slug) {
+  if (slug && !(await Collection.exists({ slug }))) throw new HttpError(400, `There's no "${slug}" collection — create it under Collections first`);
+}
+
+/* ── Collections (website sections) ── */
+const slugify = (s) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+const collectionBody = z.object({
+  name: z.string().trim().min(2).max(40),
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes").max(60).optional(),
+  description: z.string().trim().max(160).optional(),
+  image: z.union([z.url(), z.literal("")]).optional(),
+  enabled: z.boolean().optional(),
+});
+const slugParam = z.object({ slug: z.string().trim().toLowerCase().min(1).max(60) });
+
+const withCounts = async (list) => {
+  const counts = await Product.aggregate([{ $group: { _id: "$category", count: { $sum: 1 }, units: { $sum: "$stock" } } }]);
+  const by = Object.fromEntries(counts.map((c) => [c._id, c]));
+  return list.map((c) => ({ ...c.toJSON(), count: by[c.slug]?.count || 0, units: by[c.slug]?.units || 0 }));
+};
+
+router.get("/collections", async (req, res) => {
+  res.json(await withCounts(await Collection.find().sort({ order: 1, name: 1 })));
+});
+
+router.post("/collections", validate({ body: collectionBody }), async (req, res) => {
+  const { slug: given, ...body } = req.valid.body;
+  const slug = given || slugify(body.name);
+  if (!slug) throw new HttpError(400, "Give the collection a name with letters or numbers");
+  if (await Collection.exists({ slug })) throw new HttpError(409, `A collection with the link name "${slug}" already exists`);
+  const last = await Collection.findOne().sort({ order: -1 }).select("order");
+  const c = await Collection.create({ ...body, slug, order: (last?.order || 0) + 1 });
+  res.status(201).json((await withCounts([c]))[0]);
+});
+
+// The link name (slug) is fixed once created: products and old links use it.
+router.patch("/collections/:slug", validate({ params: slugParam, body: collectionBody.omit({ slug: true }).partial() }), async (req, res) => {
+  const c = await Collection.findOneAndUpdate({ slug: req.valid.params.slug }, { $set: req.valid.body }, { returnDocument: "after", runValidators: true });
+  if (!c) throw new HttpError(404, "Collection not found");
+  res.json((await withCounts([c]))[0]);
+});
+
+// Move up or down in the website order.
+router.post("/collections/:slug/move", validate({ params: slugParam, body: z.object({ direction: z.enum(["up", "down"]) }) }), async (req, res) => {
+  const list = await Collection.find().sort({ order: 1, name: 1 });
+  const i = list.findIndex((c) => c.slug === req.valid.params.slug);
+  if (i === -1) throw new HttpError(404, "Collection not found");
+  const j = req.valid.body.direction === "up" ? i - 1 : i + 1;
+  if (j >= 0 && j < list.length) [list[i], list[j]] = [list[j], list[i]];
+  await Promise.all(list.map((c, k) => (c.order === k + 1 ? null : Collection.updateOne({ _id: c._id }, { order: k + 1 }))));
+  res.json(await withCounts(await Collection.find().sort({ order: 1, name: 1 })));
+});
+
+router.delete("/collections/:slug", validate({ params: slugParam }), async (req, res) => {
+  const n = await Product.countDocuments({ category: req.valid.params.slug });
+  if (n) throw new HttpError(409, `It still has ${n} product${n === 1 ? "" : "s"} — move or delete them first, or just switch the collection off`);
+  const r = await Collection.deleteOne({ slug: req.valid.params.slug });
+  if (!r.deletedCount) throw new HttpError(404, "Collection not found");
+  res.status(204).end();
+});
+
 /* ── Products ── */
+// Every product, including those in switched-off collections.
+router.get("/products", async (req, res) => {
+  res.json(await Product.find().sort({ id: 1 }));
+});
+
 router.post("/products", validate({ body: productBody }), async (req, res) => {
+  await assertCollection(req.valid.body.category);
   const last = await Product.findOne().sort({ id: -1 }).select("id");
   const body = req.valid.body;
   const stock = body.stock ?? 50;
@@ -71,6 +140,7 @@ router.post("/products", validate({ body: productBody }), async (req, res) => {
 
 router.patch("/products/:id", validate({ params: productId, body: productBody.partial() }), async (req, res) => {
   const { stock, ...rest } = req.valid.body;
+  await assertCollection(rest.category);
   if (rest.inStock === true) {
     const current = await Product.findOne({ id: req.valid.params.id }).select("stock");
     if (current && (stock ?? current.stock) <= 0) throw new HttpError(400, "This piece has 0 in stock — add stock in Inventory and it goes back on sale");

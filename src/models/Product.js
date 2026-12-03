@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
 
-const CATEGORIES = ["rani-haar", "pendant", "mangalsutra", "chain", "idols"];
 const MATERIALS = ["gold-plated", "silver-plated"];
 
 // `id` is the public numeric id the storefront uses in URLs (/product/7).
@@ -8,7 +7,7 @@ const productSchema = new mongoose.Schema(
   {
     id: { type: Number, required: true, unique: true, index: true },
     name: { type: String, required: true, trim: true },
-    category: { type: String, required: true, enum: CATEGORIES, index: true },
+    category: { type: String, required: true, lowercase: true, trim: true, index: true }, // a Collection slug
     material: { type: String, required: true, enum: MATERIALS, index: true },
     weight: { type: String, default: "" },
     price: { type: Number, required: true, min: 0, index: true },
@@ -39,5 +38,4 @@ const productSchema = new mongoose.Schema(
 productSchema.index({ name: "text", description: "text" });
 
 module.exports = mongoose.model("Product", productSchema);
-module.exports.CATEGORIES = CATEGORIES;
 module.exports.MATERIALS = MATERIALS;

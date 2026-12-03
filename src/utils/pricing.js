@@ -1,4 +1,5 @@
 const Product = require("../models/Product");
+const { hiddenSlugs } = require("../models/Collection");
 const config = require("../config");
 const HttpError = require("./httpError");
 
@@ -10,11 +11,13 @@ async function priceItems(items) {
 
   const products = await Product.find({ id: { $in: [...merged.keys()] } });
   const byId = new Map(products.map((p) => [p.id, p]));
+  const hidden = await hiddenSlugs();
 
   const lines = [];
   for (const [productId, qty] of merged) {
     const p = byId.get(productId);
     if (!p) throw new HttpError(400, `Product ${productId} no longer exists`);
+    if (hidden.includes(p.category)) throw new HttpError(409, `${p.name} is no longer available`);
     if (!p.inStock || p.stock < qty) throw new HttpError(409, `${p.name} is out of stock`);
     lines.push({ productId, name: p.name, image: p.image, price: p.price, qty, lineTotal: p.price * qty });
   }

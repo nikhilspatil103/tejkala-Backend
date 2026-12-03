@@ -20,6 +20,8 @@ async function connectDB() {
   if (config.env === "test" && !memoryServer) throw new Error("Tests may only use the in-memory database");
   await mongoose.connect(uri);
 
+  await require("./models/Collection").ensureDefaultCollections();
+
   if (memoryServer) {
     const { seed } = require("../scripts/seed");
     await seed({ quiet: true });

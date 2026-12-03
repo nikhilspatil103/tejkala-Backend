@@ -217,3 +217,55 @@ test("zero stock is always sold out for shoppers", async () => {
   await api.post("/api/orders").set(auth(cust)).send({ items: [{ productId: p.id, qty: 1 }], address }).expect(409);
   await api.delete(`/api/admin/products/${p.id}`).set(auth(admin)).expect(204);
 });
+
+test("collections: create, switch off hides it everywhere, reorder, delete rules", async () => {
+  const pub = async () => (await api.get("/api/categories").expect(200)).body.map((c) => c.slug);
+  assert.deepEqual(await pub(), ["rani-haar", "pendant", "mangalsutra", "chain", "idols"]);
+
+  // New collection + a product in it
+  const c = (await api.post("/api/admin/collections").set(auth(admin)).send({ name: "Bangles & Kadas", description: "Stacked, festive" }).expect(201)).body;
+  assert.equal(c.slug, "bangles-kadas");
+  await api.post("/api/admin/collections").set(auth(admin)).send({ name: "Bangles  Kadas" }).expect(409);
+  await api.post("/api/admin/products").set(auth(admin)).send({ name: "X", category: "nope", material: "gold-plated", price: 1, image: "https://e.com/x.jpg" }).expect(400);
+  const prod = (await api.post("/api/admin/products").set(auth(admin)).send({
+    name: "Temple Kada Pair", category: "bangles-kadas", material: "gold-plated", price: 999, image: "https://e.com/k.jpg", stock: 5,
+  }).expect(201)).body;
+  assert.ok((await pub()).includes("bangles-kadas"));
+  assert.equal((await api.get("/api/products?category=bangles-kadas")).body.length, 1);
+
+  // In a cart and wishlist, then the collection is switched off
+  await api.post("/api/cart/items").set(auth(cust)).send({ productId: prod.id, qty: 1 }).expect(201);
+  await api.post(`/api/wishlist/${prod.id}`).set(auth(cust)).expect(201);
+  await api.patch("/api/admin/collections/bangles-kadas").set(auth(admin)).send({ enabled: false }).expect(200);
+
+  assert.ok(!(await pub()).includes("bangles-kadas"));
+  assert.equal((await api.get("/api/products?category=bangles-kadas")).body.length, 0);
+  assert.ok((await api.get("/api/products")).body.every((p) => p.category !== "bangles-kadas"));
+  await api.get(`/api/products/${prod.id}`).expect(404);
+  const cart = (await api.get("/api/cart").set(auth(cust))).body;
+  const line = cart.items.find((i) => i.product.id === prod.id);
+  assert.equal(line.product.inStock, false);
+  assert.equal(cart.subtotal, 0);
+  assert.equal((await api.get("/api/wishlist").set(auth(cust))).body.length, 0);
+  await api.post("/api/cart/items").set(auth(cust)).send({ productId: prod.id }).expect(404);
+  await api.post("/api/orders").set(auth(cust)).send({ items: [{ productId: prod.id, qty: 1 }], address }).expect(409);
+  // Admin still sees and manages it
+  assert.ok((await api.get("/api/admin/products").set(auth(admin))).body.some((p) => p.id === prod.id));
+  const all = (await api.get("/api/admin/collections").set(auth(admin))).body;
+  assert.deepEqual(all.find((x) => x.slug === "bangles-kadas"), { ...all.find((x) => x.slug === "bangles-kadas"), enabled: false, count: 1, units: 5 });
+
+  // Switch back on: visible again
+  await api.patch("/api/admin/collections/bangles-kadas").set(auth(admin)).send({ enabled: true }).expect(200);
+  await api.get(`/api/products/${prod.id}`).expect(200);
+
+  // Reorder: move it up to first place
+  for (let k = 0; k < 6; k++) await api.post("/api/admin/collections/bangles-kadas/move").set(auth(admin)).send({ direction: "up" }).expect(200);
+  assert.equal((await pub())[0], "bangles-kadas");
+
+  // Can't delete while it has products; can once empty
+  await api.delete("/api/admin/collections/bangles-kadas").set(auth(admin)).expect(409);
+  await api.delete(`/api/admin/products/${prod.id}`).set(auth(admin)).expect(204);
+  await api.delete("/api/admin/collections/bangles-kadas").set(auth(admin)).expect(204);
+  assert.deepEqual(await pub(), ["rani-haar", "pendant", "mangalsutra", "chain", "idols"]);
+  await api.delete(`/api/cart/items/${prod.id}`).set(auth(cust)).expect(200);
+});

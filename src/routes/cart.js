@@ -1,6 +1,7 @@
 const express = require("express");
 const { z } = require("zod");
 const Product = require("../models/Product");
+const { hiddenSlugs } = require("../models/Collection");
 const validate = require("../middleware/validate");
 const { requireAuth } = require("../middleware/auth");
 const config = require("../config");
@@ -17,14 +18,21 @@ const idParam = z.object({ productId: z.coerce.number().int().positive() });
 async function cartView(user) {
   const products = await Product.find({ id: { $in: user.cart.map((i) => i.productId) } });
   const byId = new Map(products.map((p) => [p.id, p]));
-  const items = user.cart.filter((i) => byId.has(i.productId)).map((i) => ({ product: byId.get(i.productId), qty: i.qty }));
-  const subtotal = items.reduce((s, i) => s + i.product.price * i.qty, 0);
+  const hidden = await hiddenSlugs();
+  // Pieces from a switched-off collection stay in the cart but read as sold out.
+  const items = user.cart.filter((i) => byId.has(i.productId)).map((i) => {
+    const product = byId.get(i.productId).toJSON();
+    if (hidden.includes(product.category)) product.inStock = false;
+    return { product, qty: i.qty };
+  });
+  const subtotal = items.filter((i) => i.product.inStock).reduce((s, i) => s + i.product.price * i.qty, 0);
   const shipping = subtotal === 0 || subtotal >= config.freeShippingAt ? 0 : config.shippingFee;
   return { items, count: items.reduce((s, i) => s + i.qty, 0), subtotal, shipping, total: subtotal + shipping };
 }
 
 async function assertProduct(productId) {
-  if (!(await Product.exists({ id: productId }))) throw new HttpError(404, "Product not found");
+  const p = await Product.findOne({ id: productId }).select("category");
+  if (!p || (await hiddenSlugs()).includes(p.category)) throw new HttpError(404, "Product not found");
 }
 
 router.get("/", async (req, res) => res.json(await cartView(req.user)));

@@ -1,21 +1,18 @@
 const express = require("express");
 const Product = require("../models/Product");
+const Collection = require("../models/Collection");
 
 const router = express.Router();
 
-const META = {
-  "rani-haar": { label: "Rani Haar", description: "Regal long necklaces fit for royalty" },
-  pendant: { label: "Pendant", description: "Delicate pendants with divine motifs" },
-  mangalsutra: { label: "Mangalsutra", description: "Sacred jewellery for the blessed union" },
-  chain: { label: "Chain", description: "Timeless chains in gold & silver" },
-  idols: { label: "Idols", description: "Gold & silver plated divine idols" },
-};
-
-// GET /api/categories — every collection with how many pieces it holds.
+/* GET /api/categories — the collections shown on the website (switched-on
+   ones only), in display order, with how many pieces each holds. */
 router.get("/", async (req, res) => {
-  const counts = await Product.aggregate([{ $group: { _id: "$category", count: { $sum: 1 } } }]);
+  const [collections, counts] = await Promise.all([
+    Collection.find({ enabled: true }).sort({ order: 1, name: 1 }),
+    Product.aggregate([{ $group: { _id: "$category", count: { $sum: 1 } } }]),
+  ]);
   const bySlug = Object.fromEntries(counts.map((c) => [c._id, c.count]));
-  res.json(Product.CATEGORIES.map((slug) => ({ slug, ...META[slug], count: bySlug[slug] || 0 })));
+  res.json(collections.map((c) => ({ ...c.toJSON(), label: c.name, count: bySlug[c.slug] || 0 })));
 });
 
 module.exports = router;

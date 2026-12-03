@@ -1,6 +1,7 @@
 const express = require("express");
 const { z } = require("zod");
 const Product = require("../models/Product");
+const { hiddenSlugs } = require("../models/Collection");
 const validate = require("../middleware/validate");
 const HttpError = require("../utils/httpError");
 
@@ -17,7 +18,7 @@ const SORTS = {
 };
 
 const listQuery = z.object({
-  category: z.enum(Product.CATEGORIES).optional(),
+  category: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{1,60}$/, "Invalid collection").optional(),
   material: z.enum(Product.MATERIALS).optional(),
   minPrice: z.coerce.number().min(0).optional(),
   maxPrice: z.coerce.number().min(0).optional(),
@@ -33,7 +34,9 @@ const listQuery = z.object({
 router.get("/", validate({ query: listQuery }), async (req, res) => {
   const { category, material, minPrice, maxPrice, inStock, q, sort, page, limit } = req.valid.query;
   const filter = {};
-  if (category) filter.category = category;
+  const hidden = await hiddenSlugs(); // switched-off collections stay off the site
+  if (category) filter.category = hidden.includes(category) ? "__hidden__" : category;
+  else if (hidden.length) filter.category = { $nin: hidden };
   if (material) filter.material = material;
   if (minPrice != null || maxPrice != null) {
     filter.price = {};
@@ -58,7 +61,7 @@ router.get("/", validate({ query: listQuery }), async (req, res) => {
 
 router.get("/:id", validate({ params: z.object({ id: z.coerce.number().int().positive() }) }), async (req, res) => {
   const product = await Product.findOne({ id: req.valid.params.id });
-  if (!product) throw new HttpError(404, "Product not found");
+  if (!product || (await hiddenSlugs()).includes(product.category)) throw new HttpError(404, "Product not found");
   res.json(product);
 });
 

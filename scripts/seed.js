@@ -7,6 +7,7 @@ const mongoose = require("mongoose");
 const config = require("../src/config");
 const Product = require("../src/models/Product");
 const User = require("../src/models/User");
+const { ensureDefaultCollections } = require("../src/models/Collection");
 
 async function seed({ fresh = false, quiet = false } = {}) {
   const products = require(path.join(__dirname, "..", "data", "products.json"));
@@ -15,6 +16,7 @@ async function seed({ fresh = false, quiet = false } = {}) {
     updateOne: { filter: { id: p.id }, update: { $set: { ...p, images: p.images?.length ? p.images : [p.image] } }, upsert: true },
   })));
   await Product.syncIndexes();
+  await ensureDefaultCollections();
 
   const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
   let admin = null;
