@@ -1,0 +1,411 @@
+[
+  {
+    "id": 1,
+    "name": "Royal Kundan Rani Haar",
+    "category": "rani-haar",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 1299,
+    "mrp": 1699,
+    "image": "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1635767798638-3e25273a8236?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1626784215021-2e39ccf971cd?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.9,
+    "reviews": 214,
+    "description": "Exquisite kundan-work rani haar with intricate gold plating and ruby drops — made for weddings and festive evenings.",
+    "badge": "Bestseller"
+  },
+  {
+    "id": 2,
+    "name": "Temple Lakshmi Haar",
+    "category": "rani-haar",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 1599,
+    "mrp": 2199,
+    "image": "https://images.unsplash.com/photo-1635767798638-3e25273a8236?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1635767798638-3e25273a8236?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1590548784585-643d2b9f2925?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.8,
+    "reviews": 96,
+    "description": "South Indian temple-style long haar with a Lakshmi coin pendant, layered for a regal drape.",
+    "badge": "New"
+  },
+  {
+    "id": 3,
+    "name": "Pearl Polki Rani Haar",
+    "category": "rani-haar",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 1499,
+    "mrp": 1999,
+    "image": "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1617117811969-97f441511dee?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.7,
+    "reviews": 132,
+    "description": "Lustrous faux-pearl strands with a polki centrepiece, finished in warm 1gm gold plating."
+  },
+  {
+    "id": 4,
+    "name": "Layered Kasu Mala",
+    "category": "rani-haar",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 1399,
+    "mrp": 1849,
+    "image": "https://images.unsplash.com/photo-1590548784585-643d2b9f2925?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1590548784585-643d2b9f2925?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1601821765780-754fa98637c1?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1635767798638-3e25273a8236?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.8,
+    "reviews": 88,
+    "description": "A modern take on the classic kasu mala — three delicate layers that sit beautifully on any neckline."
+  },
+  {
+    "id": 5,
+    "name": "Chandra Crescent Pendant",
+    "category": "pendant",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 549,
+    "mrp": 749,
+    "image": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1610694955371-d4a3e0ce4b52?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.9,
+    "reviews": 301,
+    "description": "A crescent-moon pendant studded with stones and a blue drop, on a fine gold-plated chain.",
+    "badge": "Bestseller"
+  },
+  {
+    "id": 6,
+    "name": "Silver Heart Pendant",
+    "category": "pendant",
+    "material": "silver-plated",
+    "weight": "1gm",
+    "price": 449,
+    "mrp": 649,
+    "image": "https://images.unsplash.com/photo-1588444837495-c6cfeb53f32d?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1588444837495-c6cfeb53f32d?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.6,
+    "reviews": 145,
+    "description": "An open heart outlined in sparkling CZ stones, in bright silver plating."
+  },
+  {
+    "id": 7,
+    "name": "Ginkgo Leaf Pendant",
+    "category": "pendant",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 499,
+    "mrp": 699,
+    "image": "https://images.unsplash.com/photo-1620656798579-1984d9e87df7?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1620656798579-1984d9e87df7?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1599459183200-59c7687a0275?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1610694955371-d4a3e0ce4b52?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.7,
+    "reviews": 64,
+    "description": "A sculpted ginkgo leaf — a symbol of endurance — on a slim gold chain for everyday wear.",
+    "badge": "New"
+  },
+  {
+    "id": 8,
+    "name": "Solitaire Drop Pendant",
+    "category": "pendant",
+    "material": "silver-plated",
+    "weight": "1gm",
+    "price": 399,
+    "mrp": 549,
+    "image": "https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1588444837495-c6cfeb53f32d?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1620656798579-1984d9e87df7?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.5,
+    "reviews": 77,
+    "description": "A minimal single-stone drop pendant in silver plating that goes with everything."
+  },
+  {
+    "id": 9,
+    "name": "Classic Nazuk Mangalsutra",
+    "category": "mangalsutra",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 899,
+    "mrp": 1199,
+    "image": "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1599459183200-59c7687a0275?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1601821765780-754fa98637c1?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.8,
+    "reviews": 188,
+    "description": "A delicate everyday mangalsutra with a fine pendant — light, elegant and made to be worn daily.",
+    "badge": "Bestseller"
+  },
+  {
+    "id": 10,
+    "name": "Modern Layered Mangalsutra",
+    "category": "mangalsutra",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 999,
+    "mrp": 1399,
+    "image": "https://images.unsplash.com/photo-1601821765780-754fa98637c1?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1601821765780-754fa98637c1?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1590548784585-643d2b9f2925?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.7,
+    "reviews": 102,
+    "description": "Two-layer contemporary mangalsutra with a gold-plated vati pendant for the modern bride."
+  },
+  {
+    "id": 11,
+    "name": "Vati Pendant Mangalsutra",
+    "category": "mangalsutra",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 1099,
+    "mrp": 1499,
+    "image": "https://images.unsplash.com/photo-1599459183200-59c7687a0275?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1599459183200-59c7687a0275?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1610694955371-d4a3e0ce4b52?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.9,
+    "reviews": 57,
+    "description": "Traditional vati-style pendant on a long chain, finished in rich 1gm gold plating.",
+    "badge": "New"
+  },
+  {
+    "id": 12,
+    "name": "Twin Drop Mangalsutra",
+    "category": "mangalsutra",
+    "material": "silver-plated",
+    "weight": "1gm",
+    "price": 849,
+    "mrp": 1149,
+    "image": "https://images.unsplash.com/photo-1610694955371-d4a3e0ce4b52?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1610694955371-d4a3e0ce4b52?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1599459183200-59c7687a0275?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": false,
+    "rating": 4.6,
+    "reviews": 49,
+    "description": "Minimal twin-drop mangalsutra in silver plating for office and everyday wear."
+  },
+  {
+    "id": 13,
+    "name": "Figaro Gold Chain",
+    "category": "chain",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 699,
+    "mrp": 999,
+    "image": "https://images.unsplash.com/photo-1633810542706-90e5ff7557be?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1633810542706-90e5ff7557be?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1611107683227-e9060eccd846?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.8,
+    "reviews": 226,
+    "description": "Classic figaro-pattern chain with a bold link — timeless and versatile.",
+    "badge": "Bestseller"
+  },
+  {
+    "id": 14,
+    "name": "Cuban Link Bracelet Chain",
+    "category": "chain",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 749,
+    "mrp": 1049,
+    "image": "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1611107683227-e9060eccd846?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1633810542706-90e5ff7557be?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.7,
+    "reviews": 118,
+    "description": "Chunky curb-link chain in high-polish gold plating, wear it on the wrist or layer it."
+  },
+  {
+    "id": 15,
+    "name": "Rope Twist Chain",
+    "category": "chain",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 649,
+    "mrp": 899,
+    "image": "https://images.unsplash.com/photo-1611107683227-e9060eccd846?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1611107683227-e9060eccd846?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1633810542706-90e5ff7557be?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.6,
+    "reviews": 93,
+    "description": "A twisted rope chain with a rich, lustrous finish that catches the light."
+  },
+  {
+    "id": 16,
+    "name": "Satellite Silver Chain",
+    "category": "chain",
+    "material": "silver-plated",
+    "weight": "1gm",
+    "price": 599,
+    "mrp": 849,
+    "image": "https://images.unsplash.com/photo-1600721391776-b5cd0e0048f9?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1600721391776-b5cd0e0048f9?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.5,
+    "reviews": 41,
+    "description": "A fine satellite chain in silver plating — perfect for pendants or worn alone.",
+    "badge": "New"
+  },
+  {
+    "id": 17,
+    "name": "Stacking Bangle Chain Set",
+    "category": "chain",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 899,
+    "mrp": 1249,
+    "image": "https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?w=800&q=80&auto=format&fit=crop",
+    "images": [
+      "https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800&q=80&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=800&q=80&auto=format&fit=crop"
+    ],
+    "inStock": true,
+    "rating": 4.7,
+    "reviews": 70,
+    "description": "A set of slim gold-plated bracelet chains designed to be stacked together."
+  },
+  {
+    "id": 18,
+    "name": "Siddhivinayak Ganesh Idol",
+    "category": "idols",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 1999,
+    "mrp": 2699,
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ganesh_Idol_Images_-_Metallic_%26_Marble_Ganesh_Idols_on_Display_at_a_gift_shop.jpg?width=800",
+    "images": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Ganesh_Idol_Images_-_Metallic_%26_Marble_Ganesh_Idols_on_Display_at_a_gift_shop.jpg?width=800",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Ganesha_Metal_Relief_by_K.M.Gopal.jpg?width=800",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Sri_Krishna_Statue.jpg?width=800"
+    ],
+    "inStock": true,
+    "rating": 4.9,
+    "reviews": 164,
+    "description": "A beautifully detailed Lord Ganesha idol in premium gold plating with enamel accents, ideal for the home mandir.",
+    "badge": "Bestseller"
+  },
+  {
+    "id": 19,
+    "name": "Murli Krishna Idol",
+    "category": "idols",
+    "material": "gold-plated",
+    "weight": "1gm",
+    "price": 2199,
+    "mrp": 2999,
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sri_Krishna_Statue.jpg?width=800",
+    "images": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Sri_Krishna_Statue.jpg?width=800",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Ganesh_Idol_Images_-_Metallic_%26_Marble_Ganesh_Idols_on_Display_at_a_gift_shop.jpg?width=800",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Vishnu_and_Lakshmi_on_Shesha.jpg?width=800"
+    ],
+    "inStock": true,
+    "rating": 4.8,
+    "reviews": 83,
+    "description": "Lord Krishna with his flute, adorned with a pearl mala — crafted in exquisite gold plating."
+  },
+  {
+    "id": 20,
+    "name": "Shesh Narayan Lakshmi Idol",
+    "category": "idols",
+    "material": "silver-plated",
+    "weight": "1gm",
+    "price": 1799,
+    "mrp": 2399,
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vishnu_and_Lakshmi_on_Shesha.jpg?width=800",
+    "images": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Vishnu_and_Lakshmi_on_Shesha.jpg?width=800",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Sri_Krishna_Statue.jpg?width=800",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Ganesha_Metal_Relief_by_K.M.Gopal.jpg?width=800"
+    ],
+    "inStock": true,
+    "rating": 4.7,
+    "reviews": 38,
+    "description": "Lord Vishnu resting on Shesha with Goddess Lakshmi at his feet, in antique silver plating.",
+    "badge": "New"
+  },
+  {
+    "id": 21,
+    "name": "Ganesha Wall Relief",
+    "category": "idols",
+    "material": "silver-plated",
+    "weight": "1gm",
+    "price": 1499,
+    "mrp": 1999,
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ganesha_Metal_Relief_by_K.M.Gopal.jpg?width=800",
+    "images": [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Ganesha_Metal_Relief_by_K.M.Gopal.jpg?width=800",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Ganesh_Idol_Images_-_Metallic_%26_Marble_Ganesh_Idols_on_Display_at_a_gift_shop.jpg?width=800",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Vishnu_and_Lakshmi_on_Shesha.jpg?width=800"
+    ],
+    "inStock": true,
+    "rating": 4.6,
+    "reviews": 29,
+    "description": "A hand-embossed Ganesha relief panel in an oxidised finish — a blessing for your entrance."
+  }
+]

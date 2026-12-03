@@ -1,16 +1,20 @@
-require("dotenv").config();
-const express = require("express");
-const cors = require("cors");
+const config = require("./src/config");
+const app = require("./src/app");
+const { connectDB, disconnectDB } = require("./src/db");
 
-const app = express();
-const PORT = process.env.PORT || 5000;
+async function start() {
+  await connectDB();
+  const server = app.listen(config.port, () => console.log(`Server running on http://localhost:${config.port}`));
 
-app.use(cors());
-app.use(express.json());
+  const shutdown = async (signal) => {
+    console.log(`${signal} received, shutting down`);
+    server.close(async () => { await disconnectDB(); process.exit(0); });
+  };
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+}
 
-app.use("/api/products", require("./routes/products"));
-app.use("/api/cart", require("./routes/cart"));
-
-app.get("/", (req, res) => res.json({ message: "TJ Jewellery API running" }));
-
-app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+start().catch((err) => {
+  console.error("Failed to start:", err.message);
+  process.exit(1);
+});
