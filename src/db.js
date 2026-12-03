@@ -17,6 +17,7 @@ async function connectDB() {
     console.log("No MONGODB_URI set: using an in-memory database (data resets on restart).");
   }
 
+  if (config.env === "test" && !memoryServer) throw new Error("Tests may only use the in-memory database");
   await mongoose.connect(uri);
 
   if (memoryServer) {
