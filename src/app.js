@@ -13,7 +13,9 @@ app.set("trust proxy", 1); // Render sits behind a proxy: needed for correct cli
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({
-  origin: config.corsOrigins.length ? config.corsOrigins : true,
+  // Only the storefront may call the API from a browser. Without CORS_ORIGIN,
+  // production allows no other site; development allows any (local testing).
+  origin: config.corsOrigins.length ? config.corsOrigins : !config.isProd,
   exposedHeaders: ["X-Total-Count"],
 }));
 app.use(express.json({ limit: "100kb" }));

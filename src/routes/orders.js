@@ -39,6 +39,10 @@ router.post("/", validate({ body: createBody }), async (req, res) => {
   const fromCart = !given;
   const items = given || req.user.cart.map(({ productId, qty }) => ({ productId, qty }));
   if (!items.length) throw new HttpError(400, "Your cart is empty");
+  const open = await Order.countDocuments({ user: req.user._id, status: "pending" });
+  if (open >= config.maxOpenOrders) {
+    throw new HttpError(429, `You already have ${open} orders waiting for confirmation. Please wait for them to be confirmed, or contact us.`);
+  }
 
   let address = inline;
   if (addressId) {
@@ -81,10 +85,14 @@ router.get("/:id", validate({ params: idParam }), async (req, res) => res.json(a
 
 // Customers can cancel until the order ships.
 router.post("/:id/cancel", validate({ params: idParam }), async (req, res) => {
-  const order = await mine(req);
-  if (!["pending", "confirmed"].includes(order.status)) throw new HttpError(409, "This order can no longer be cancelled");
-  order.setStatus("cancelled", "customer");
-  await order.save();
+  await mine(req); // 404 if it isn't this customer's
+  // One atomic step, so two quick cancel clicks can't put the stock back twice.
+  const order = await Order.findOneAndUpdate(
+    { _id: req.valid.params.id, user: req.user._id, status: { $in: ["pending", "confirmed"] } },
+    { $set: { status: "cancelled" }, $push: { history: { status: "cancelled", by: "customer", at: new Date() } } },
+    { returnDocument: "after" }
+  );
+  if (!order) throw new HttpError(409, "This order can no longer be cancelled");
   await releaseStock(order.items, { reason: "cancel", order, by: req.user.email });
   res.json(order);
 });

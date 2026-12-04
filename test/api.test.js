@@ -58,12 +58,12 @@ test("categories with counts", async () => {
 });
 
 test("auth: register, duplicate, login, me", async () => {
-  const reg = await api.post("/api/auth/register").send({ name: "Asha", email: "Asha@Example.com", password: "secret-123" }).expect(201);
+  const reg = await api.post("/api/auth/register").send({ name: "Asha", email: "Asha@Example.com", phone: "9876543210", password: "secret-123" }).expect(201);
   assert.ok(reg.body.token);
   assert.equal(reg.body.user.email, "asha@example.com");
   assert.equal(reg.body.user.password, undefined);
-  await api.post("/api/auth/register").send({ name: "Asha", email: "asha@example.com", password: "secret-123" }).expect(409);
-  await api.post("/api/auth/register").send({ name: "A", email: "bad", password: "x" }).expect(400);
+  await api.post("/api/auth/register").send({ name: "Asha", email: "asha@example.com", phone: "9876543210", password: "secret-123" }).expect(409);
+  await api.post("/api/auth/register").send({ name: "A", email: "bad", phone: "9876543210", password: "x" }).expect(400);
   await api.post("/api/auth/login").send({ email: "asha@example.com", password: "wrong-pass" }).expect(401);
   token = (await api.post("/api/auth/login").send({ email: "asha@example.com", password: "secret-123" }).expect(200)).body.token;
   await api.get("/api/auth/me").expect(401);

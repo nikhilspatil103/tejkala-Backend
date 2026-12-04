@@ -17,7 +17,8 @@ const HttpError = require("../utils/httpError");
 const router = express.Router();
 router.use(requireAuth, requireAdmin);
 
-const url = z.url();
+// Web links only: a "javascript:" link would run code when clicked.
+const url = z.url({ protocol: /^https?$/, message: "Use a web link starting with https://" });
 const productBody = z.object({
   name: z.string().trim().min(2).max(120),
   category: z.string().trim().toLowerCase().min(1),
@@ -65,7 +66,7 @@ const collectionBody = z.object({
   name: z.string().trim().min(2).max(40),
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes").max(60).optional(),
   description: z.string().trim().max(160).optional(),
-  image: z.union([z.url(), z.literal("")]).optional(),
+  image: z.union([url, z.literal("")]).optional(),
   enabled: z.boolean().optional(),
 });
 const slugParam = z.object({ slug: z.string().trim().toLowerCase().min(1).max(60) });
@@ -220,7 +221,16 @@ router.patch("/orders/:id", validate({ params: orderId, body: z.object({
   if (order.status === "cancelled" && status && status !== "cancelled") throw new HttpError(409, "A cancelled order can't be reopened");
   if (status === "cancelled" && order.status !== "cancelled") {
     if (order.status === "delivered") throw new HttpError(409, "Delivered orders are handled as returns, not cancellations");
-    await releaseStock(order.items, { reason: "cancel", order, by: who(req) });
+    // Claim the cancellation atomically, so stock is only put back once.
+    const claimed = await Order.findOneAndUpdate(
+      { _id: order._id, status: { $nin: ["cancelled", "delivered"] } },
+      { $set: { status: "cancelled" }, $push: { history: { status: "cancelled", by: who(req), note, at: new Date() } } },
+      { returnDocument: "after" }
+    ).populate("user", "name email phone");
+    if (!claimed) throw new HttpError(409, "This order was just updated — reload and try again");
+    await releaseStock(claimed.items, { reason: "cancel", order: claimed, by: who(req) });
+    if (paymentStatus) { claimed.paymentStatus = paymentStatus; await claimed.save(); }
+    return res.json(claimed);
   }
   if (status) order.setStatus(status, who(req), note);
   if (paymentStatus) order.paymentStatus = paymentStatus;
@@ -230,7 +240,7 @@ router.patch("/orders/:id", validate({ params: orderId, body: z.object({
 
 /* Ship: book through Shiprocket, or record a courier + tracking number by hand. */
 router.post("/orders/:id/ship", validate({ params: orderId, body: z.discriminatedUnion("mode", [
-  z.object({ mode: z.literal("manual"), courier: z.string().trim().min(2).max(60), awb: z.string().trim().min(4).max(40), trackingUrl: z.url().optional() }),
+  z.object({ mode: z.literal("manual"), courier: z.string().trim().min(2).max(60), awb: z.string().trim().min(4).max(40), trackingUrl: url.optional() }),
   z.object({ mode: z.literal("shiprocket"), weight: z.number().positive().max(30).optional(), length: z.number().positive().optional(),
     breadth: z.number().positive().optional(), height: z.number().positive().optional(), courierId: z.number().int().optional() }),
 ]) }), async (req, res) => {
@@ -291,7 +301,9 @@ router.patch("/orders/:id/return", validate({ params: orderId, body: z.object({
   if (refundAmount != null && refundAmount > order.total) throw new HttpError(400, "Refund can't be more than the order total");
 
   if (status === "received" && restock && !r.restocked) {
-    await releaseStock(order.items, { reason: "return", order, by: who(req) });
+    // Claim the restock atomically, so it can't happen twice.
+    const claimed = await Order.updateOne({ _id: order._id, "return.restocked": { $ne: true } }, { $set: { "return.restocked": true } });
+    if (claimed.modifiedCount) await releaseStock(order.items, { reason: "return", order, by: who(req) });
     r.restocked = true;
   }
   if (status === "refunded") {

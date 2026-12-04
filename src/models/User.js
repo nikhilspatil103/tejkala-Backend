@@ -24,6 +24,7 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, default: "" },
     password: { type: String, required: true, select: false },
     role: { type: String, enum: ["customer", "admin"], default: "customer" },
+    tokenVersion: { type: Number, default: 0 },
     cart: { type: [cartItemSchema], default: [] },
     wishlist: { type: [Number], default: [] },
     addresses: { type: [addressSchema], default: [] },
@@ -38,6 +39,7 @@ const userSchema = new mongoose.Schema(
         delete ret.password;
         delete ret.cart;
         delete ret.wishlist;
+        delete ret.tokenVersion;
         return ret;
       },
     },

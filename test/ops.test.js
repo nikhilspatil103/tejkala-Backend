@@ -22,7 +22,7 @@ const place = async (items, addr = address) => (await api.post("/api/orders").se
 before(async () => {
   await connectDB();
   admin = (await api.post("/api/auth/login").send({ email: "admin@test.local", password: "admin-pass-123" })).body.token;
-  cust = (await api.post("/api/auth/register").send({ name: "Asha Rao", email: "asha@ops.test", password: "secret-123" })).body.token;
+  cust = (await api.post("/api/auth/register").send({ name: "Asha Rao", email: "asha@ops.test", phone: "9876543210", password: "secret-123" })).body.token;
 });
 after(async () => { await disconnectDB(); });
 

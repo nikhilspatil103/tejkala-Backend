@@ -3,13 +3,14 @@ const { z } = require("zod");
 const validate = require("../middleware/validate");
 const { requireAuth } = require("../middleware/auth");
 const HttpError = require("../utils/httpError");
+const { mobile } = require("../utils/phone");
 
 const router = express.Router();
 router.use(requireAuth);
 
 const address = z.object({
   name: z.string().trim().min(2).max(60),
-  phone: z.string().trim().regex(/^[0-9+\- ]{10,15}$/, "Invalid phone number"),
+  phone: mobile,
   line1: z.string().trim().min(3).max(120),
   line2: z.string().trim().max(120).optional(),
   city: z.string().trim().min(2).max(60),

@@ -9,7 +9,8 @@ const config = {
   port: Number(process.env.PORT) || 5050,
   // Tests never touch a real database: they always get a throwaway in-memory one.
   mongoUri: env === "test" ? "" : process.env.MONGODB_URI || "",
-  jwtSecret: process.env.JWT_SECRET || (isProd ? "" : "dev-only-secret-change-me"),
+  // The built-in secret is only for the throwaway in-memory database.
+  jwtSecret: process.env.JWT_SECRET || (isProd || process.env.MONGODB_URI ? "" : "dev-only-secret-change-me"),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
   corsOrigins: (process.env.CORS_ORIGIN || "")
     .split(",")
@@ -20,6 +21,9 @@ const config = {
   shippingFee: Number(process.env.SHIPPING_FEE) || 99,
   lowStockAt: Number(process.env.LOW_STOCK_AT) || 5,
   returnDays: Number(process.env.RETURN_DAYS) || 7,
+  // Unconfirmed cash-on-delivery orders one account may have open at once
+  // (stops fake orders from holding all the stock).
+  maxOpenOrders: Number(process.env.MAX_OPEN_ORDERS) || 3,
 
   // Printed on GST invoices. Prices on the site include GST.
   business: {
@@ -58,14 +62,15 @@ const config = {
 config.cloudinary.enabled = Boolean(config.cloudinary.cloudName && config.cloudinary.apiKey && config.cloudinary.apiSecret);
 config.shiprocket.enabled = Boolean(config.shiprocket.email && config.shiprocket.password);
 
-if (isProd) {
-  const missing = [];
-  if (!config.mongoUri) missing.push("MONGODB_URI");
-  if (!config.jwtSecret || config.jwtSecret.length < 32) missing.push("JWT_SECRET (32+ chars)");
-  if (missing.length) {
-    console.error(`Missing required environment variables: ${missing.join(", ")}`);
-    process.exit(1);
-  }
+const missing = [];
+if (isProd && !config.mongoUri) missing.push("MONGODB_URI");
+if (config.env !== "test" && (!config.jwtSecret || (config.mongoUri && config.jwtSecret.length < 32))) missing.push("JWT_SECRET (32+ chars)");
+if (missing.length) {
+  console.error(`Missing required environment variables: ${missing.join(", ")}`);
+  process.exit(1);
+}
+if (isProd && !config.corsOrigins.length) {
+  console.warn("CORS_ORIGIN is not set: browsers on other sites are blocked. Set it to your storefront URL(s), comma-separated.");
 }
 
 module.exports = config;

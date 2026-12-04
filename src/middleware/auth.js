@@ -4,7 +4,8 @@ const User = require("../models/User");
 const HttpError = require("../utils/httpError");
 
 function signToken(user) {
-  return jwt.sign({ sub: String(user._id), role: user.role }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
+  // v = the account's token version: bumping it signs out every old session.
+  return jwt.sign({ sub: String(user._id), role: user.role, v: user.tokenVersion || 0 }, config.jwtSecret, { algorithm: "HS256", expiresIn: config.jwtExpiresIn });
 }
 
 // Requires "Authorization: Bearer <token>". Sets req.user.
@@ -14,12 +15,13 @@ async function requireAuth(req, res, next) {
   if (!token) throw new HttpError(401, "Please log in");
   let payload;
   try {
-    payload = jwt.verify(token, config.jwtSecret);
+    payload = jwt.verify(token, config.jwtSecret, { algorithms: ["HS256"] });
   } catch {
     throw new HttpError(401, "Session expired, please log in again");
   }
   const user = await User.findById(payload.sub);
   if (!user) throw new HttpError(401, "Account not found");
+  if ((payload.v || 0) !== (user.tokenVersion || 0)) throw new HttpError(401, "Session expired, please log in again");
   req.user = user;
   next();
 }
