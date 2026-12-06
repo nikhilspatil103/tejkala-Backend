@@ -5,7 +5,7 @@ const HttpError = require("../utils/httpError");
 
 function signToken(user) {
   // v = the account's token version: bumping it signs out every old session.
-  return jwt.sign({ sub: String(user._id), role: user.role, v: user.tokenVersion || 0 }, config.jwtSecret, { algorithm: "HS256", expiresIn: config.jwtExpiresIn });
+  return jwt.sign({ sub: String(user._id), role: user.role, v: user.tokenVersion || 0 }, config.jwtSecret, { algorithm: "HS256", expiresIn: user.role === "admin" ? config.adminJwtExpiresIn : config.jwtExpiresIn });
 }
 
 // Requires "Authorization: Bearer <token>". Sets req.user.

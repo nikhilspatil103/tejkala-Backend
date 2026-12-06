@@ -34,7 +34,6 @@ app.get("/api", (req, res) => res.json({
     "GET /api/wishlist | POST/DELETE /api/wishlist/:productId",
     "GET/POST /api/addresses | PATCH/DELETE /api/addresses/:id",
     "GET/POST /api/orders | GET /api/orders/:id | POST /api/orders/:id/cancel",
-    "Admin: POST /api/admin/products | PATCH/DELETE /api/admin/products/:id | GET /api/admin/orders | PATCH /api/admin/orders/:id | GET /api/admin/stats",
   ],
 }));
 app.get("/api/health", (req, res) => {

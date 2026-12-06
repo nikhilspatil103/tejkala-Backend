@@ -12,6 +12,8 @@ const config = {
   // The built-in secret is only for the throwaway in-memory database.
   jwtSecret: process.env.JWT_SECRET || (isProd || process.env.MONGODB_URI ? "" : "dev-only-secret-change-me"),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
+  // Admin sessions are shorter: a stolen admin login is worth far more.
+  adminJwtExpiresIn: process.env.ADMIN_JWT_EXPIRES_IN || "12h",
   corsOrigins: (process.env.CORS_ORIGIN || "")
     .split(",")
     .map((s) => s.trim().replace(/\/$/, ""))
