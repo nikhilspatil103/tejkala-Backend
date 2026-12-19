@@ -40,11 +40,14 @@ const config = {
   },
 
   // Product photo uploads (optional). Without these, paste image links instead.
+  // Trimmed: a space or line break pasted along with a key breaks every signature.
   cloudinary: {
-    cloudName: process.env.CLOUDINARY_CLOUD_NAME || "",
-    apiKey: process.env.CLOUDINARY_API_KEY || "",
-    apiSecret: process.env.CLOUDINARY_API_SECRET || "",
-    folder: process.env.CLOUDINARY_FOLDER || "tejokaya/products",
+    cloudName: (process.env.CLOUDINARY_CLOUD_NAME || "").trim(),
+    apiKey: (process.env.CLOUDINARY_API_KEY || "").trim(),
+    apiSecret: (process.env.CLOUDINARY_API_SECRET || "").trim(),
+    folder: (process.env.CLOUDINARY_FOLDER || "tejokaya/products").trim(),
+    // sha1 is Cloudinary's default; set "sha256" if the account is switched to it.
+    signatureAlgorithm: (process.env.CLOUDINARY_SIGNATURE_ALGORITHM || "sha1").trim().toLowerCase() === "sha256" ? "sha256" : "sha1",
   },
 
   // Courier booking through Shiprocket (optional). Without these, enter the
