@@ -9,7 +9,8 @@ const validate = require("../middleware/validate");
 const { requireAuth, requireAdmin } = require("../middleware/auth");
 const { releaseStock, adjustStock } = require("../utils/stock");
 const { ensureInvoiceNumber, buildInvoice } = require("../utils/invoice");
-const { uploadSignature } = require("../utils/cloudinary");
+const crypto = require("crypto");
+const { uploadPhoto, sniffImage } = require("../utils/imagekit");
 const shiprocket = require("../utils/shiprocket");
 const config = require("../config");
 const HttpError = require("../utils/httpError");
@@ -41,7 +42,7 @@ const who = (req) => req.user.email;
 router.get("/config", (req, res) => {
   const b = config.business;
   res.json({
-    uploads: config.cloudinary.enabled,
+    uploads: config.imagekit.enabled,
     shiprocket: config.shiprocket.enabled,
     invoiceReady: Boolean(b.gstin && b.address),
     business: { name: b.name, state: b.state, gstRate: b.gstRate },
@@ -50,9 +51,16 @@ router.get("/config", (req, res) => {
   });
 });
 
-router.get("/uploads/signature", (req, res) => {
-  if (!config.cloudinary.enabled) throw new HttpError(400, "Photo upload isn't set up — add the CLOUDINARY_* settings");
-  res.json(uploadSignature());
+/* Product photo upload. The admin page shrinks the photo first, then sends
+   its bytes here; we check it really is an image and store it in ImageKit.
+   Answers with the photo's public link. */
+router.post("/uploads", express.raw({ type: () => true, limit: "6mb" }), async (req, res) => {
+  if (!config.imagekit.enabled) throw new HttpError(400, "Photo upload isn't set up — add IMAGEKIT_PRIVATE_KEY");
+  const kind = sniffImage(req.body);
+  if (!kind) throw new HttpError(400, "Only JPG, PNG or WebP photos can be uploaded");
+  const fileName = `${crypto.randomBytes(8).toString("hex")}.${kind.ext}`;
+  const { url } = await uploadPhoto(req.body, { fileName, type: kind.type });
+  res.status(201).json({ url });
 });
 
 // A product must belong to a collection that exists (switched on or off).

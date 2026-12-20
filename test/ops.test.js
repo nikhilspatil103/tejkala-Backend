@@ -26,19 +26,47 @@ before(async () => {
 });
 after(async () => { await disconnectDB(); });
 
-test("config + upload signature", async () => {
+test("config + photo upload to ImageKit", async () => {
   const c = await api.get("/api/admin/config").set(auth(admin)).expect(200);
   assert.equal(c.body.uploads, false);
   assert.equal(c.body.shiprocket, false);
-  await api.get("/api/admin/uploads/signature").set(auth(admin)).expect(400);
-  Object.assign(config.cloudinary, { cloudName: "demo", apiKey: "123", apiSecret: "abc", enabled: true });
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=", "base64");
+  const up = (body, type = "image/png", who = admin) => api.post("/api/admin/uploads").set(auth(who)).set("Content-Type", type).send(body);
+  await up(png).expect(400); // not set up yet
+
+  const saved = { ...config.imagekit };
+  const realFetch = global.fetch;
+  const calls = [];
+  Object.assign(config.imagekit, { privateKey: "private_test123", enabled: true });
+  global.fetch = async (url, opts) => {
+    calls.push({ url: String(url), ...opts });
+    return Response.json({ url: "https://ik.imagekit.io/demo/tejokaya/products/abc_x1.png", fileId: "f1" });
+  };
   try {
-    const s = await api.get("/api/admin/uploads/signature").set(auth(admin)).expect(200);
-    const expected = require("crypto").createHash("sha1").update(`folder=${s.body.folder}&timestamp=${s.body.timestamp}abc`).digest("hex");
-    assert.equal(s.body.signature, expected);
-    assert.equal(s.body.apiSecret, undefined);
+    const r = await up(png).expect(201);
+    assert.equal(r.body.url, "https://ik.imagekit.io/demo/tejokaya/products/abc_x1.png");
+    assert.equal(calls.length, 1);
+    const call = calls[0];
+    assert.equal(call.url, "https://upload.imagekit.io/api/v1/files/upload");
+    assert.equal(call.method, "POST");
+    assert.equal(call.headers.Authorization, `Basic ${Buffer.from("private_test123:").toString("base64")}`);
+    assert.equal(call.body.get("folder"), "/tejokaya/products");
+    assert.match(call.body.get("fileName"), /^[a-f0-9]{16}\.png$/);
+    assert.ok(Buffer.from(await call.body.get("file").arrayBuffer()).equals(png));
+
+    // The real type is read from the bytes: a page or script labelled as a photo is refused.
+    await up(Buffer.from("<html><script>alert(1)</script></html>"), "image/png").expect(400);
+    await up(Buffer.alloc(7 * 1024 * 1024, 0xff)).expect(413);
+    await up(png, "image/png", cust).expect(403);
+    assert.equal(calls.length, 1);
+
+    // A wrong key comes back as a clear message, not a crash.
+    global.fetch = async () => Response.json({ message: "Your account cannot be authenticated." }, { status: 403 });
+    const bad = await up(png).expect(502);
+    assert.match(bad.body.message, /cannot be authenticated.*IMAGEKIT_PRIVATE_KEY/);
   } finally {
-    Object.assign(config.cloudinary, { enabled: false });
+    global.fetch = realFetch;
+    Object.assign(config.imagekit, saved);
   }
   await api.get("/api/admin/config").set(auth(cust)).expect(403);
 });

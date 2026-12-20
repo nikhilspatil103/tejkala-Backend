@@ -39,15 +39,11 @@ const config = {
     hsn: process.env.HSN_CODE || "7117",
   },
 
-  // Product photo uploads (optional). Without these, paste image links instead.
-  // Trimmed: a space or line break pasted along with a key breaks every signature.
-  cloudinary: {
-    cloudName: (process.env.CLOUDINARY_CLOUD_NAME || "").trim(),
-    apiKey: (process.env.CLOUDINARY_API_KEY || "").trim(),
-    apiSecret: (process.env.CLOUDINARY_API_SECRET || "").trim(),
-    folder: (process.env.CLOUDINARY_FOLDER || "tejokaya/products").trim(),
-    // sha1 is Cloudinary's default; set "sha256" if the account is switched to it.
-    signatureAlgorithm: (process.env.CLOUDINARY_SIGNATURE_ALGORITHM || "sha1").trim().toLowerCase() === "sha256" ? "sha256" : "sha1",
+  // Product photo storage: ImageKit (optional). Without a key, paste image
+  // links instead. Trimmed: a pasted space or line break breaks the key.
+  imagekit: {
+    privateKey: (process.env.IMAGEKIT_PRIVATE_KEY || "").trim(),
+    folder: (process.env.IMAGEKIT_FOLDER || "/tejokaya/products").trim(),
   },
 
   // Courier booking through Shiprocket (optional). Without these, enter the
@@ -64,7 +60,7 @@ const config = {
     height: Number(process.env.PARCEL_HEIGHT_CM) || 5,
   },
 };
-config.cloudinary.enabled = Boolean(config.cloudinary.cloudName && config.cloudinary.apiKey && config.cloudinary.apiSecret);
+config.imagekit.enabled = Boolean(config.imagekit.privateKey);
 config.shiprocket.enabled = Boolean(config.shiprocket.email && config.shiprocket.password);
 
 const missing = [];
