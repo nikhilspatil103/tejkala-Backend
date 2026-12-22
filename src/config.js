@@ -26,6 +26,9 @@ const config = {
   // Unconfirmed cash-on-delivery orders one account may have open at once
   // (stops fake orders from holding all the stock).
   maxOpenOrders: Number(process.env.MAX_OPEN_ORDERS) || 3,
+  // Unconfirmed cash-on-delivery orders are cancelled after this many hours
+  // and their stock goes back on sale. 0 turns it off.
+  pendingOrderHours: Number(process.env.PENDING_ORDER_HOURS ?? 48),
 
   // Printed on GST invoices. Prices on the site include GST.
   business: {

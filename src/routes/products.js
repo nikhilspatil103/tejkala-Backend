@@ -26,7 +26,9 @@ const listQuery = z.object({
   q: z.string().trim().max(80).optional(),
   sort: z.enum(Object.keys(SORTS)).default("featured"),
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  // The storefront loads the whole shop at once, so this is generous; it only
+  // stops one request from asking for an unlimited number.
+  limit: z.coerce.number().int().min(1).max(500).default(500),
 });
 
 /* GET /api/products — always returns an array (what the storefront expects).
@@ -51,8 +53,7 @@ router.get("/", validate({ query: listQuery }), async (req, res) => {
     if (filter.$or) { filter.$and = [{ $or: filter.$or }, { $or: search }]; delete filter.$or; } else filter.$or = search;
   }
 
-  let cursor = Product.find(filter).sort(SORTS[sort]);
-  if (limit) cursor = cursor.skip((page - 1) * limit).limit(limit);
+  const cursor = Product.find(filter).sort(SORTS[sort]).skip((page - 1) * limit).limit(limit);
   const [items, total] = await Promise.all([cursor, Product.countDocuments(filter)]);
 
   res.set("X-Total-Count", String(total));

@@ -6,6 +6,7 @@ const rateLimit = require("express-rate-limit");
 const mongoose = require("mongoose");
 const config = require("./config");
 const { notFound, errorHandler } = require("./middleware/errors");
+const { rateKey } = require("./utils/clientIp");
 
 const app = express();
 
@@ -20,7 +21,7 @@ app.use(cors({
 }));
 app.use(express.json({ limit: "100kb" }));
 if (config.env !== "test") app.use(morgan(config.isProd ? "combined" : "dev"));
-app.use("/api", rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: "draft-8", legacyHeaders: false }));
+app.use("/api", rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: "draft-8", legacyHeaders: false, keyGenerator: rateKey }));
 
 app.get("/", (req, res) => res.json({ message: "Tejokaya Jewellery API running", docs: "/api" }));
 app.get("/api", (req, res) => res.json({

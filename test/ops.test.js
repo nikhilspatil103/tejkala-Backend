@@ -297,3 +297,44 @@ test("collections: create, switch off hides it everywhere, reorder, delete rules
   assert.deepEqual(await pub(), ["rani-haar", "pendant", "mangalsutra", "chain", "idols"]);
   await api.delete(`/api/cart/items/${prod.id}`).set(auth(cust)).expect(200);
 });
+
+test("unconfirmed COD orders are cancelled after PENDING_ORDER_HOURS and stock returns", async () => {
+  const { expireStaleOrders } = require("../src/utils/expireOrders");
+  const who = (await api.post("/api/auth/register").send({ name: "Old Order", email: "old@ops.test", phone: "9876500011", password: "secret-123" })).body.token;
+  const placeAs = async (t) => (await api.post("/api/orders").set(auth(t)).send({ items: [{ productId: 3, qty: 1 }], address }).expect(201)).body;
+  const before = await stockOf(3);
+  const stale = await placeAs(who);
+  const confirmed = await placeAs(who);
+  const fresh = await placeAs(who);
+  assert.equal(await stockOf(3), before - 3);
+  const old = new Date(Date.now() - (config.pendingOrderHours + 1) * 3600 * 1000);
+  const mongoose = require("mongoose");
+  // Straight to the collection: Mongoose won't change createdAt.
+  await Order.collection.updateMany({ _id: { $in: [stale.id, confirmed.id].map((i) => new mongoose.Types.ObjectId(i)) } }, { $set: { createdAt: old } });
+  await api.patch(`/api/admin/orders/${confirmed.id}`).set(auth(admin)).send({ status: "confirmed" }).expect(200);
+
+  assert.equal(await expireStaleOrders(), 1);
+  assert.equal(await expireStaleOrders(), 0); // nothing left; stock not put back twice
+  const get = async (o) => (await api.get(`/api/orders/${o.id}`).set(auth(who)).expect(200)).body;
+  const s = await get(stale);
+  assert.equal(s.status, "cancelled");
+  assert.equal(s.history.at(-1).by, "system");
+  assert.equal((await get(confirmed)).status, "confirmed");
+  assert.equal((await get(fresh)).status, "pending");
+  assert.equal(await stockOf(3), before - 2);
+});
+
+test("product list is capped per request", async () => {
+  await api.get("/api/products?limit=501").expect(400);
+  const r = await api.get("/api/products?limit=2").expect(200);
+  assert.equal(r.body.length, 2);
+  assert.ok(Number(r.headers["x-total-count"]) > 2);
+});
+
+test("rate limits count the visitor IP Cloudflare passes on", () => {
+  const { clientIp } = require("../src/utils/clientIp");
+  const req = (h, ip = "10.0.0.1") => ({ ip, get: (k) => h[k.toLowerCase()] });
+  assert.equal(clientIp(req({ "cf-connecting-ip": "49.36.1.2" })), "49.36.1.2");
+  assert.equal(clientIp(req({ "cf-connecting-ip": "not-an-ip" })), "10.0.0.1");
+  assert.equal(clientIp(req({})), "10.0.0.1");
+});

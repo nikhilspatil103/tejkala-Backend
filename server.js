@@ -1,9 +1,11 @@
 const config = require("./src/config");
 const app = require("./src/app");
 const { connectDB, disconnectDB } = require("./src/db");
+const { startOrderExpiry } = require("./src/utils/expireOrders");
 
 async function start() {
   await connectDB();
+  startOrderExpiry();
   const server = app.listen(config.port, () => console.log(`Server running on http://localhost:${config.port}`));
 
   const shutdown = async (signal) => {

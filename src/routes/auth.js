@@ -8,6 +8,7 @@ const validate = require("../middleware/validate");
 const { signToken, requireAuth } = require("../middleware/auth");
 const HttpError = require("../utils/httpError");
 const { mobile } = require("../utils/phone");
+const { rateKey } = require("../utils/clientIp");
 
 const router = express.Router();
 
@@ -16,7 +17,7 @@ const router = express.Router();
 const DUMMY_HASH = bcrypt.hashSync("no-such-account", BCRYPT_ROUNDS);
 
 // 20 login/register attempts per 15 minutes per IP.
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false,
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false, keyGenerator: rateKey,
   message: { message: "Too many attempts, please try again in a few minutes" } });
 
 // bcrypt only reads the first 72 bytes, so longer passwords are refused
